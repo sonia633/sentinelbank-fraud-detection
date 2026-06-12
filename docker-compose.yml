@@ -1,0 +1,83 @@
+name: sentinelbank
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sb_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fraud_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fraud_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-fraud_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fraud_admin} -d ${POSTGRES_DB:-fraud_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: sb_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: sb_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fraud_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fraud_secret}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-fraud_db}
+      REDIS_HOST: redis
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      MODEL_DIR: /app/ml_models
+      APP_ENV: ${APP_ENV:-development}
+    volumes:
+      - ml_models:/app/ml_models
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+    container_name: sb_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+  # One-shot model trainer (writes a real ML model into the shared volume).
+  # Run explicitly:  docker compose --profile train up trainer
+  trainer:
+    build: ./ml
+    container_name: sb_trainer
+    profiles: ["train"]
+    environment:
+      MODEL_DIR: /models
+    volumes:
+      - ml_models:/models
+    command: ["python", "src/train.py", "--out", "/models"]
+
+volumes:
+  pgdata:
+  ml_models:
