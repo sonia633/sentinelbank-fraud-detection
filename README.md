@@ -1,5 +1,10 @@
 # 🛡️ SentinelBank — AI Banking Fraud Detection Platform
 
+<!-- doc-pdf -->
+## 📄 Explication du code
+
+📥 **[Télécharger le PDF d'explication du code](EXPLICATION-CODE.pdf)** — architecture, fichiers principaux, API et démarrage, expliqués pas à pas.
+
 An enterprise-grade, production-style platform that a modern bank could use to
 **monitor, analyze, and prevent fraudulent transactions in real time** — combining
 core banking operations with a machine-learning fraud engine, an investigation
