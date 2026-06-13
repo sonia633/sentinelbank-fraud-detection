@@ -1,5 +1,10 @@
 # 🛡️ SentinelBank — AI Banking Fraud Detection Platform
 
+<!-- live-demo -->
+## 🌐 Démo en ligne
+
+👉 **[Voir le site en ligne](https://sonia633.github.io/sentinelbank-fraud-detection/)**
+
 <!-- run-site -->
 ## ▶️ Voir le site (en local)
 
