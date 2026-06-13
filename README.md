@@ -1,5 +1,17 @@
 # 🛡️ SentinelBank — AI Banking Fraud Detection Platform
 
+<!-- run-site -->
+## ▶️ Voir le site (en local)
+
+```bash
+cd frontend && npm install && npm run dev
+# Backend : cd backend && uvicorn app.main:app
+```
+
+Puis ouvrir dans le navigateur : **http://localhost:3000**
+
+> Login : admin@sentinelbank.com / Admin@12345
+
 <!-- doc-pdf -->
 ## 📄 Explication du code
 
