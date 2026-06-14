@@ -1,0 +1,35 @@
+# Déploiement Render — backend SentinelBank (FastAPI)
+# Comment l'utiliser :
+#   1. Crée un compte gratuit sur https://render.com (Sign in with GitHub)
+#   2. Dashboard -> New + -> Blueprint -> choisis le dépôt sonia633/sentinelbank-fraud-detection
+#   3. Render lit ce fichier et crée le service. Clique "Apply".
+#   4. Attends la fin du build (~3-5 min). L'URL sera du type :
+#        https://sentinelbank-api-sonia633.onrender.com
+#   5. Donne-moi cette URL : je branche le frontend en ligne dessus.
+services:
+  - type: web
+    name: sentinelbank-api-sonia633
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Le seed crée les tables (create_all) + le compte admin, puis on lance l'API.
+    startCommand: python -m app.db.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: APP_ENV
+        value: "production"
+      - key: DEBUG
+        value: "false"
+      # Base SQLite locale au service (suffisant pour une démo ; recréée au démarrage).
+      - key: DATABASE_URL_OVERRIDE
+        value: "sqlite:///./sentinelbank.db"
+      # Autorise le frontend GitHub Pages à appeler l'API (CORS).
+      - key: BACKEND_CORS_ORIGINS
+        value: "https://sonia633.github.io"
+      - key: MODEL_DIR
+        value: "./ml_models"
+      # Clé secrète générée automatiquement par Render.
+      - key: SECRET_KEY
+        generateValue: true
